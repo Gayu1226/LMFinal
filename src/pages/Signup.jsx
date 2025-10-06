@@ -1,102 +1,113 @@
-// src/pages/Signup.jsx
-import React, { useState } from "react";
-import { getAuth, createUserWithEmailAndPassword } from "firebase/auth";
-import { Button } from "./components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "./components/ui/card";
-import { Input } from "./components/ui/input";
-import { Label } from "./components/ui/label";
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import Button from '../components/Button'
+import { useAuth } from '../context/auth'
+import { auth } from '../firebase'
+import { createUserWithEmailAndPassword, GoogleAuthProvider, FacebookAuthProvider, OAuthProvider, signInWithPopup } from "firebase/auth"
 
-const Signup = () => {
-  const auth = getAuth();
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPass, setConfirmPass] = useState("");
-  const [error, setError] = useState("");
+export default function Signup() {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [role, setRole] = useState('patient')
+  const [error, setError] = useState('')
+  const { login } = useAuth()
+  const navigate = useNavigate()
 
   const handleSignup = async (e) => {
-    e.preventDefault();
-    setError("");
-
-    if (password !== confirmPass) {
-      setError("Passwords do not match!");
-      return;
+    e.preventDefault()
+    if (password !== confirmPassword) {
+      setError("Passwords do not match")
+      return
     }
-
     try {
-      await createUserWithEmailAndPassword(auth, email, password);
-      alert("Account created successfully 🎉");
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password)
+      const user = userCredential.user
+      const token = await user.getIdToken()
+      login({ email: user.email, role }, token)
+      navigate("/selectrole");
     } catch (err) {
-      setError(err.message);
+      setError(err.message)
     }
-  };
+  }
+
+  const handleGoogleSignup = async () => {
+    try {
+      const provider = new GoogleAuthProvider();
+      const result = await signInWithPopup(auth, provider);
+      const user = result.user;
+      const token = await user.getIdToken()
+      login({ email: user.email }, token);
+      navigate("/selectrole");
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  const handleFacebookLogin = async () => {
+    const provider = new FacebookAuthProvider();
+    try {
+      const result = await signInWithPopup(auth, provider);
+      const user = result.user;
+      const token = await user.getIdToken()
+      login({ email: user.email, name: user.displayName }, token);
+      navigate('/selectrole');
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  const handleMicrosoftLogin = async () => {
+    const provider = new OAuthProvider('microsoft.com');
+    try {
+      const result = await signInWithPopup(auth, provider);
+      const user = result.user;
+      const token = await user.getIdToken()
+      login({ email: user.email, name: user.displayName }, token);
+      navigate('/selectrole');
+    } catch (error) {
+      console.error(error);
+    }
+  }
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gradient-to-r from-green-400 via-blue-500 to-purple-500">
-      <Card className="w-full max-w-md shadow-2xl rounded-2xl">
-        <CardHeader>
-          <CardTitle className="text-2xl font-bold text-center text-gray-800">
-            Create an Account ✨
-          </CardTitle>
-          <p className="text-center text-gray-500 text-sm">
-            Sign up to continue to Smart Bus ETA
-          </p>
-        </CardHeader>
-        <CardContent>
-          <form className="space-y-4" onSubmit={handleSignup}>
-            <div>
-              <Label htmlFor="email">Email</Label>
-              <Input
-                type="email"
-                id="email"
-                placeholder="you@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
+    <div className="min-h-screen grid place-items-center bg-[url('bgc1.jpg')] bg-cover bg-center">
+      <form onSubmit={handleSignup} className="w-[380px] max-w-full bg-white shadow rounded-2xl p-6 space-y-4">
+        <h1 className="text-2xl text-center font-bold text-cura-700">Create your BusNow account</h1>
 
-            <div>
-              <Label htmlFor="password">Password</Label>
-              <Input
-                type="password"
-                id="password"
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </div>
+        <label className="block">
+          <span className="text-sm text-slate-600">Email</span>
+          <input type="email" className="mt-1 w-full rounded-xl border px-3 py-2" value={email} onChange={e => setEmail(e.target.value)} required placeholder="Enter your Email"/>
+        </label>
 
-            <div>
-              <Label htmlFor="confirmPass">Confirm Password</Label>
-              <Input
-                type="password"
-                id="confirmPass"
-                placeholder="••••••••"
-                value={confirmPass}
-                onChange={(e) => setConfirmPass(e.target.value)}
-                required
-              />
-            </div>
+        <label className="block">
+          <span className="text-sm text-slate-600">Password</span>
+          <input type="password" className="mt-1 w-full rounded-xl border px-3 py-2" value={password} onChange={e => setPassword(e.target.value)} required placeholder="Enter your Password"/>
+        </label>
 
-            {error && <p className="text-red-500 text-sm">{error}</p>}
+        <label className="block">
+          <span className="text-sm text-slate-600">Confirm Password</span>
+          <input type="password" className="mt-1 w-full rounded-xl border px-3 py-2" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required placeholder="Confirm your Password"/>
+        </label>
 
-            <Button type="submit" className="w-full">
-              Sign Up
-            </Button>
-          </form>
+        {error && <div className="text-red-500 text-sm">{error}</div>}
 
-          <p className="text-center text-sm text-gray-500 mt-4">
-            Already have an account?{" "}
-            <a href="/login" className="text-indigo-600 hover:underline">
-              Login
-            </a>
-          </p>
-        </CardContent>
-      </Card>
+        <Button type="submit" className="w-full">Sign up</Button>
+
+        {/* Divider */}
+        <div className="flex items-center my-4">
+          <div className="flex-grow h-px bg-gray-300"></div>
+          <span className="px-2 text-gray-500 text-sm">or</span>
+          <div className="flex-grow h-px bg-gray-300"></div>
+        </div>
+
+        <Button type="button" onClick={handleGoogleSignup} className="w-full bg-cura-600 hover:bg-cura-700 text-white">Sign up with Google</Button>
+        <Button type="button" onClick={handleFacebookLogin} className="w-full bg-cura-600 hover:bg-cura-700 text-white">Sign up with Facebook</Button>
+        <Button type="button" onClick={handleMicrosoftLogin} className="w-full bg-cura-600 hover:bg-cura-700 text-white">Sign up with Microsoft</Button>
+
+        <p className="text-sm text-slate-500">Already have an account? <Link to="/login" className="text-cura-700 font-medium">Log in</Link></p>
+      </form>
     </div>
-  );
-};
-
-export default Signup;
+  )
+}

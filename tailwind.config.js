@@ -1,20 +1,23 @@
+/** @type {import('tailwindcss').Config} */
 export default {
-  content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
+  content: ["./index.html", "./src/**/*.{js,jsx}"],
   theme: {
     extend: {
-      busnow: {
-        50: "#73b9ee",
-        100: "#4ea1e6",
-        200: "#3a8adf",
-        300: "#2673d7",
-        400: "#145ccf",
-        500: "#0045c7",
-        600: "#003bb0",
-        700: "#003299",
-        800: "#002880",
-        900: "#001f66"
-      },
-    },
-    plugins: [],
+      colors: {
+        cura: {
+          50: "#e0f2fe",
+          100: "#bae6fd",
+          200: "#7dd3fc",
+          300: "#38bdf8",
+          400: "#0ea5e9",
+          500: "#0284c7",
+          600: "#0369a1",
+          700: "#075985",
+          800: "#0c4a6e",
+          900: "#0a3b57"
+        }
+      }
+    }
   },
-};
+  plugins: []
+}
